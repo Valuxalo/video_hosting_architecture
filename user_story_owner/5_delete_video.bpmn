@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="bpmn-js (https://demo.bpmn.io)" exporterVersion="18.33.1">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_Platform" name="Видеохостинг" processRef="Process_Delete" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Delete" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Owner" name="Владелец видео">
+        <bpmn:flowNodeRef>Start_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Select</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Confirm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Done</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_System" name="Система">
+        <bpmn:flowNodeRef>Task_Ask</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Confirm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Cancel</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Cancel</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Mark</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Remove</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Keep</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Notify</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_1" name="Личный кабинет открыт">
+      <bpmn:outgoing>F1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_Select" name="Выбрать видео и нажать «Удалить»">
+      <bpmn:incoming>F1</bpmn:incoming>
+      <bpmn:outgoing>Flow_0cyxp19</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="F1" sourceRef="Start_1" targetRef="Task_Select" />
+    <bpmn:sequenceFlow id="F7" sourceRef="Task_Ask" targetRef="Task_Confirm" />
+    <bpmn:sequenceFlow id="F8" sourceRef="Task_Confirm" targetRef="GW_Confirm" />
+    <bpmn:sequenceFlow id="F9" name="да" sourceRef="GW_Confirm" targetRef="Task_Mark" />
+    <bpmn:sequenceFlow id="F10" name="нет" sourceRef="GW_Confirm" targetRef="Task_Cancel" />
+    <bpmn:sequenceFlow id="F11" sourceRef="Task_Cancel" targetRef="End_Cancel" />
+    <bpmn:sequenceFlow id="F12" sourceRef="Task_Mark" targetRef="Task_Remove" />
+    <bpmn:sequenceFlow id="F13" sourceRef="Task_Remove" targetRef="Task_Keep" />
+    <bpmn:sequenceFlow id="F14" sourceRef="Task_Keep" targetRef="Task_Notify" />
+    <bpmn:sequenceFlow id="F15" sourceRef="Task_Notify" targetRef="End_Done" />
+    <bpmn:sequenceFlow id="Flow_0cyxp19" sourceRef="Task_Select" targetRef="Task_Ask" />
+    <bpmn:task id="Task_Ask" name="Показать запрос подтверждения удаления">
+      <bpmn:incoming>Flow_0cyxp19</bpmn:incoming>
+      <bpmn:outgoing>F7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:userTask id="Task_Confirm" name="Подтвердить или отменить удаление">
+      <bpmn:incoming>F7</bpmn:incoming>
+      <bpmn:outgoing>F8</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="GW_Confirm" name="Удаление подтверждено?">
+      <bpmn:incoming>F8</bpmn:incoming>
+      <bpmn:outgoing>F9</bpmn:outgoing>
+      <bpmn:outgoing>F10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Cancel" name="Закрыть окно, видео не менять">
+      <bpmn:incoming>F10</bpmn:incoming>
+      <bpmn:outgoing>F11</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Cancel" name="Удаление отменено">
+      <bpmn:incoming>F11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_Mark" name="Закрыть доступ по ссылке и убрать видео из поиска">
+      <bpmn:incoming>F9</bpmn:incoming>
+      <bpmn:outgoing>F12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Done" name="Видео удалено">
+      <bpmn:incoming>F15</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_Remove" name="Сохранить статистику для отчётности">
+      <bpmn:incoming>F12</bpmn:incoming>
+      <bpmn:outgoing>F13</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Keep" name="Удалить из хранилища">
+      <bpmn:incoming>F13</bpmn:incoming>
+      <bpmn:outgoing>F14</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutputAssociation_0866c9z">
+        <bpmn:targetRef>DataStoreReference_1caxt18</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:dataStoreReference id="DataStoreReference_1caxt18" name="S3" />
+    <bpmn:task id="Task_Notify" name="Показать сообщение об успешном удалении">
+      <bpmn:incoming>F14</bpmn:incoming>
+      <bpmn:outgoing>F15</bpmn:outgoing>
+    </bpmn:task>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_Platform_di" bpmnElement="Participant_Platform" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1420" height="600" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true">
+        <dc:Bounds x="190" y="300" width="1390" height="380" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Owner_di" bpmnElement="Lane_Owner" isHorizontal="true">
+        <dc:Bounds x="190" y="80" width="1390" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_1_di" bpmnElement="Start_1">
+        <dc:Bounds x="222" y="172" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="200" y="215" width="80" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Select_di" bpmnElement="Task_Select">
+        <dc:Bounds x="290" y="150" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Ask_di" bpmnElement="Task_Ask">
+        <dc:Bounds x="420" y="355" width="120" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Confirm_di" bpmnElement="Task_Confirm">
+        <dc:Bounds x="580" y="150" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Confirm_di" bpmnElement="GW_Confirm" isMarkerVisible="true">
+        <dc:Bounds x="745" y="375" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="665" y="356" width="110" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Cancel_di" bpmnElement="Task_Cancel">
+        <dc:Bounds x="720" y="470" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Cancel_di" bpmnElement="End_Cancel">
+        <dc:Bounds x="752" y="592" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="727" y="635" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Mark_di" bpmnElement="Task_Mark">
+        <dc:Bounds x="890" y="355" width="120" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Done_di" bpmnElement="End_Done">
+        <dc:Bounds x="1462" y="172" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1435" y="148" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Remove_di" bpmnElement="Task_Remove">
+        <dc:Bounds x="1060" y="355" width="120" height="90" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Keep_di" bpmnElement="Task_Keep">
+        <dc:Bounds x="1230" y="355" width="120" height="90" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataStoreReference_1caxt18_di" bpmnElement="DataStoreReference_1caxt18">
+        <dc:Bounds x="1265" y="535" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1283" y="592" width="14" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Notify_di" bpmnElement="Task_Notify">
+        <dc:Bounds x="1420" y="355" width="120" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F1_di" bpmnElement="F1">
+        <di:waypoint x="258" y="190" />
+        <di:waypoint x="290" y="190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F7_di" bpmnElement="F7">
+        <di:waypoint x="480" y="355" />
+        <di:waypoint x="480" y="190" />
+        <di:waypoint x="580" y="190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F8_di" bpmnElement="F8">
+        <di:waypoint x="700" y="190" />
+        <di:waypoint x="770" y="190" />
+        <di:waypoint x="770" y="375" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F9_di" bpmnElement="F9">
+        <di:waypoint x="795" y="400" />
+        <di:waypoint x="890" y="400" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="830" y="382" width="25" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_di" bpmnElement="F10">
+        <di:waypoint x="770" y="425" />
+        <di:waypoint x="770" y="470" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="777" y="443" width="25" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_di" bpmnElement="F11">
+        <di:waypoint x="770" y="550" />
+        <di:waypoint x="770" y="592" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_di" bpmnElement="F12">
+        <di:waypoint x="1010" y="400" />
+        <di:waypoint x="1060" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_di" bpmnElement="F13">
+        <di:waypoint x="1180" y="400" />
+        <di:waypoint x="1230" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F14_di" bpmnElement="F14">
+        <di:waypoint x="1350" y="400" />
+        <di:waypoint x="1420" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F15_di" bpmnElement="F15">
+        <di:waypoint x="1480" y="355" />
+        <di:waypoint x="1480" y="208" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0cyxp19_di" bpmnElement="Flow_0cyxp19">
+        <di:waypoint x="350" y="230" />
+        <di:waypoint x="350" y="400" />
+        <di:waypoint x="420" y="400" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssociation_0866c9z_di" bpmnElement="DataOutputAssociation_0866c9z">
+        <di:waypoint x="1290" y="445" />
+        <di:waypoint x="1290" y="535" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

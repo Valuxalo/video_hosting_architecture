@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  id="Definitions_ViewVideoStatistics"
+  targetNamespace="https://example.com/bpmn/video-hosting">
+  <bpmn:process id="Process_ViewVideoStatistics" name="Просмотр статистики владельцем видео" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Owner" name="Владелец видео">
+        <bpmn:flowNodeRef>StartEvent_OpenStatistics</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_OpenStatistics</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SelectVideoPeriod</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ViewStatistics</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Viewed</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Platform" name="Система видеохостинга">
+        <bpmn:flowNodeRef>Task_CheckAccess</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_HasAccess</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_RequestAnalytics</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_DisplayStatistics</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_DisplayEmptyState</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Analytics" name="Сервис аналитики">
+        <bpmn:flowNodeRef>Task_ReceiveRequest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ReturnData</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="StartEvent_OpenStatistics" name="Начало"/>
+    <bpmn:task id="Task_OpenStatistics" name="Открыть раздел «Статистика»"/>
+    <bpmn:task id="Task_SelectVideoPeriod" name="Выбрать видео и период"/>
+    <bpmn:task id="Task_CheckAccess" name="Проверить права доступа к видео"/>
+    <bpmn:exclusiveGateway id="Gateway_HasAccess" name="Доступ разрешён?"/>
+    <bpmn:task id="Task_RequestAnalytics" name="Запросить данные за выбранный период"/>
+    <bpmn:task id="Task_ReceiveRequest" name="Получить запрос на статистику"/>
+    <bpmn:task id="Task_ReturnData" name="Вернуть агрегированные данные"/>
+    <bpmn:task id="Task_DisplayStatistics" name="Отобразить статистику"/>
+    <bpmn:task id="Task_DisplayEmptyState" name="Показать сообщение «Нет данных»"/>
+    <bpmn:task id="Task_ViewStatistics" name="Просмотреть статистику"/>
+    <bpmn:endEvent id="EndEvent_Viewed" name="Просмотр завершён"/>
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_OpenStatistics" targetRef="Task_OpenStatistics"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_OpenStatistics" targetRef="Task_SelectVideoPeriod"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_SelectVideoPeriod" targetRef="Task_CheckAccess"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_CheckAccess" targetRef="Gateway_HasAccess"/>
+    <bpmn:sequenceFlow id="Flow_5_Yes" name="Да" sourceRef="Gateway_HasAccess" targetRef="Task_RequestAnalytics"/>
+    <bpmn:sequenceFlow id="Flow_6_No" name="Нет" sourceRef="Gateway_HasAccess" targetRef="Task_DisplayEmptyState"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_RequestAnalytics" targetRef="Task_ReceiveRequest"/>
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_ReceiveRequest" targetRef="Task_ReturnData"/>
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_ReturnData" targetRef="Task_DisplayStatistics"/>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Task_DisplayStatistics" targetRef="Task_ViewStatistics"/>
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Task_DisplayEmptyState" targetRef="Task_ViewStatistics"/>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="Task_ViewStatistics" targetRef="EndEvent_Viewed"/>
+  </bpmn:process>
+</bpmn:definitions>

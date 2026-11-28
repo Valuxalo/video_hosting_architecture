@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="bpmn-js (https://demo.bpmn.io)" exporterVersion="18.33.1">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_Platform" name="Видеохостинг" processRef="Process_Registration" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Registration" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Owner" name="Владелец видео">
+        <bpmn:flowNodeRef>Start_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ClickRegister</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EnterData</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_108vkeb</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_0zwne1q</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_System" name="Система">
+        <bpmn:flowNodeRef>Task_CheckData</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_DataValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_HighlightFields</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_1ftbdrp</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CreateAccount</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_13of513</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_1" name="Открытие сайта">
+      <bpmn:outgoing>F1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_ClickRegister" name="Нажать «Вход»">
+      <bpmn:incoming>F1</bpmn:incoming>
+      <bpmn:outgoing>Flow_0g7kjtr</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_EnterData" name="Ввести данные (почта или телефон, пароль)">
+      <bpmn:incoming>Flow_0g7kjtr</bpmn:incoming>
+      <bpmn:incoming>Flow_0y2kqas</bpmn:incoming>
+      <bpmn:outgoing>F4</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1fhxmzy</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:task id="Task_CheckData" name="Проверить логин и пароль">
+      <bpmn:incoming>F4</bpmn:incoming>
+      <bpmn:outgoing>F5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_DataValid" name="Данные верны?">
+      <bpmn:incoming>F5</bpmn:incoming>
+      <bpmn:outgoing>F7</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1rot3ri</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_HighlightFields" name="Сообщить об ошибке">
+      <bpmn:incoming>F7</bpmn:incoming>
+      <bpmn:outgoing>Flow_0y2kqas</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="F1" sourceRef="Start_1" targetRef="Task_ClickRegister" />
+    <bpmn:sequenceFlow id="F4" sourceRef="Task_EnterData" targetRef="Task_CheckData" />
+    <bpmn:sequenceFlow id="F5" sourceRef="Task_CheckData" targetRef="GW_DataValid" />
+    <bpmn:sequenceFlow id="F7" name="нет" sourceRef="GW_DataValid" targetRef="Task_HighlightFields" />
+    <bpmn:sequenceFlow id="Flow_0g7kjtr" sourceRef="Task_ClickRegister" targetRef="Task_EnterData" />
+    <bpmn:sequenceFlow id="Flow_0y2kqas" sourceRef="Task_HighlightFields" targetRef="Task_EnterData" />
+    <bpmn:intermediateThrowEvent id="Event_108vkeb" name="Открыт Личный кабинет">
+      <bpmn:incoming>Flow_1fhxmzy</bpmn:incoming>
+      <bpmn:incoming>Flow_0nviwai</bpmn:incoming>
+      <bpmn:outgoing>Flow_0a8qmcz</bpmn:outgoing>
+    </bpmn:intermediateThrowEvent>
+    <bpmn:sequenceFlow id="Flow_1fhxmzy" sourceRef="Task_EnterData" targetRef="Event_108vkeb" />
+    <bpmn:endEvent id="End_1" name="Закрыт Личный кабинет">
+      <bpmn:incoming>Flow_0y7zdln</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Activity_1ftbdrp" name="Закрытие доступа к Личному кабинету">
+      <bpmn:incoming>Flow_0v17kws</bpmn:incoming>
+      <bpmn:outgoing>Flow_0y7zdln</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_0v17kws" sourceRef="Task_CreateAccount" targetRef="Activity_1ftbdrp" />
+    <bpmn:sequenceFlow id="Flow_0y7zdln" sourceRef="Activity_1ftbdrp" targetRef="End_1" />
+    <bpmn:sequenceFlow id="Flow_0a8qmcz" sourceRef="Event_108vkeb" targetRef="Activity_0zwne1q" />
+    <bpmn:sequenceFlow id="Flow_1rc6b93" sourceRef="Activity_0zwne1q" targetRef="Task_CreateAccount" />
+    <bpmn:userTask id="Activity_0zwne1q" name="Нажать &#34;Выход&#34; или закрыть страниц">
+      <bpmn:incoming>Flow_0a8qmcz</bpmn:incoming>
+      <bpmn:outgoing>Flow_1rc6b93</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:task id="Task_CreateAccount" name="Завершить сессию">
+      <bpmn:incoming>Flow_1rc6b93</bpmn:incoming>
+      <bpmn:outgoing>Flow_0v17kws</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Activity_13of513" name="Создать сессию и открыть Личный кабинет">
+      <bpmn:incoming>Flow_1rot3ri</bpmn:incoming>
+      <bpmn:outgoing>Flow_0nviwai</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_1rot3ri" name="да" sourceRef="GW_DataValid" targetRef="Activity_13of513" />
+    <bpmn:sequenceFlow id="Flow_0nviwai" sourceRef="Activity_13of513" targetRef="Event_108vkeb" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_Platform_di" bpmnElement="Participant_Platform" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="1180" height="580" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true">
+        <dc:Bounds x="190" y="320" width="1150" height="340" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Owner_di" bpmnElement="Lane_Owner" isHorizontal="true">
+        <dc:Bounds x="190" y="80" width="1150" height="240" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_1_di" bpmnElement="Start_1">
+        <dc:Bounds x="222" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="199" y="140" width="82" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ClickRegister_di" bpmnElement="Task_ClickRegister">
+        <dc:Bounds x="290" y="160" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EnterData_di" bpmnElement="Task_EnterData">
+        <dc:Bounds x="520" y="160" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CheckData_di" bpmnElement="Task_CheckData">
+        <dc:Bounds x="520" y="390" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_DataValid_di" bpmnElement="GW_DataValid" isMarkerVisible="true">
+        <dc:Bounds x="690" y="405" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="675" y="381" width="81" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_HighlightFields_di" bpmnElement="Task_HighlightFields">
+        <dc:Bounds x="665" y="540" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_108vkeb_di" bpmnElement="Event_108vkeb">
+        <dc:Bounds x="812" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="790" y="144.5" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_1_di" bpmnElement="End_1">
+        <dc:Bounds x="1232" y="182" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1211" y="144" width="79" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1ftbdrp_di" bpmnElement="Activity_1ftbdrp">
+        <dc:Bounds x="1200" y="390" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0zwne1q_di" bpmnElement="Activity_0zwne1q">
+        <dc:Bounds x="990" y="160" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CreateAccount_di" bpmnElement="Task_CreateAccount">
+        <dc:Bounds x="990" y="390" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_13of513_di" bpmnElement="Activity_13of513">
+        <dc:Bounds x="780" y="390" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F1_di" bpmnElement="F1">
+        <di:waypoint x="258" y="200" />
+        <di:waypoint x="290" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F4_di" bpmnElement="F4">
+        <di:waypoint x="570" y="240" />
+        <di:waypoint x="570" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F5_di" bpmnElement="F5">
+        <di:waypoint x="620" y="430" />
+        <di:waypoint x="690" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F7_di" bpmnElement="F7">
+        <di:waypoint x="715" y="455" />
+        <di:waypoint x="715" y="540" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="722" y="490" width="25" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0g7kjtr_di" bpmnElement="Flow_0g7kjtr">
+        <di:waypoint x="390" y="200" />
+        <di:waypoint x="520" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0y2kqas_di" bpmnElement="Flow_0y2kqas">
+        <di:waypoint x="665" y="580" />
+        <di:waypoint x="450" y="580" />
+        <di:waypoint x="450" y="200" />
+        <di:waypoint x="520" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1fhxmzy_di" bpmnElement="Flow_1fhxmzy">
+        <di:waypoint x="620" y="200" />
+        <di:waypoint x="812" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0v17kws_di" bpmnElement="Flow_0v17kws">
+        <di:waypoint x="1090" y="430" />
+        <di:waypoint x="1200" y="430" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0y7zdln_di" bpmnElement="Flow_0y7zdln">
+        <di:waypoint x="1250" y="390" />
+        <di:waypoint x="1250" y="218" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0a8qmcz_di" bpmnElement="Flow_0a8qmcz">
+        <di:waypoint x="848" y="200" />
+        <di:waypoint x="990" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1rc6b93_di" bpmnElement="Flow_1rc6b93">
+        <di:waypoint x="1040" y="240" />
+        <di:waypoint x="1040" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1rot3ri_di" bpmnElement="Flow_1rot3ri">
+        <di:waypoint x="740" y="430" />
+        <di:waypoint x="780" y="430" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="754" y="412" width="13" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0nviwai_di" bpmnElement="Flow_0nviwai">
+        <di:waypoint x="830" y="390" />
+        <di:waypoint x="830" y="218" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

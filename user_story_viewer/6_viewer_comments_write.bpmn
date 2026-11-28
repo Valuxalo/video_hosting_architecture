@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="bpmn-js (https://demo.bpmn.io)" exporterVersion="18.33.1">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_Platform" name="Видеохостинг" processRef="Process_Comments" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Comments" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_System" name="Система">
+        <bpmn:flowNodeRef>Task_CheckAuth</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Auth</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Login</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_NoAuth</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Rules</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Rules</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Save</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Block</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Blocked</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Owner" name="Зритель">
+        <bpmn:flowNodeRef>Task_Enter</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Start_1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Posted</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:userTask id="Task_Enter" name="Ввести комментарий и нажать «Отправить»">
+      <bpmn:incoming>Flow_0930vcg</bpmn:incoming>
+      <bpmn:outgoing>F4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:task id="Task_CheckAuth" name="Проверить, что зритель авторизован">
+      <bpmn:incoming>F4</bpmn:incoming>
+      <bpmn:outgoing>F5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_Auth" name="Зритель авторизован?">
+      <bpmn:incoming>F5</bpmn:incoming>
+      <bpmn:outgoing>F7</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0kct4cb</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Login" name="Предложить войти в аккаунт">
+      <bpmn:incoming>F7</bpmn:incoming>
+      <bpmn:outgoing>F8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_NoAuth" name="Комментарий не опубликован">
+      <bpmn:incoming>F8</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:startEvent id="Start_1" name="Видео открыто">
+      <bpmn:outgoing>Flow_0930vcg</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Rules" name="Проверить комментарий на нарушения правил">
+      <bpmn:incoming>Flow_0kct4cb</bpmn:incoming>
+      <bpmn:outgoing>F13</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_Rules" name="Есть нарушения?">
+      <bpmn:incoming>F13</bpmn:incoming>
+      <bpmn:outgoing>F14</bpmn:outgoing>
+      <bpmn:outgoing>F15</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Save" name="Сохранить комментарий и показать его в списке">
+      <bpmn:incoming>F14</bpmn:incoming>
+      <bpmn:outgoing>F17</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Block" name="Заблокировать или отправить на модерацию и уведомить зрителя">
+      <bpmn:incoming>F15</bpmn:incoming>
+      <bpmn:outgoing>F16</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Blocked" name="Комментарий не опубликован">
+      <bpmn:incoming>F16</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="End_Posted" name="Комментарий опубликован">
+      <bpmn:incoming>F17</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_0930vcg" sourceRef="Start_1" targetRef="Task_Enter" />
+    <bpmn:sequenceFlow id="F4" sourceRef="Task_Enter" targetRef="Task_CheckAuth" />
+    <bpmn:sequenceFlow id="F5" sourceRef="Task_CheckAuth" targetRef="GW_Auth" />
+    <bpmn:sequenceFlow id="F7" name="нет" sourceRef="GW_Auth" targetRef="Task_Login" />
+    <bpmn:sequenceFlow id="Flow_0kct4cb" name="да" sourceRef="GW_Auth" targetRef="Task_Rules" />
+    <bpmn:sequenceFlow id="F8" sourceRef="Task_Login" targetRef="End_NoAuth" />
+    <bpmn:sequenceFlow id="F13" sourceRef="Task_Rules" targetRef="GW_Rules" />
+    <bpmn:sequenceFlow id="F14" name="нет" sourceRef="GW_Rules" targetRef="Task_Save" />
+    <bpmn:sequenceFlow id="F15" name="да" sourceRef="GW_Rules" targetRef="Task_Block" />
+    <bpmn:sequenceFlow id="F17" sourceRef="Task_Save" targetRef="End_Posted" />
+    <bpmn:sequenceFlow id="F16" sourceRef="Task_Block" targetRef="End_Blocked" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="Participant_Platform_di" bpmnElement="Participant_Platform" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="970" height="600" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Owner_di" bpmnElement="Lane_Owner" isHorizontal="true">
+        <dc:Bounds x="190" y="80" width="940" height="220" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true">
+        <dc:Bounds x="190" y="300" width="940" height="380" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Enter_di" bpmnElement="Task_Enter">
+        <dc:Bounds x="330" y="150" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CheckAuth_di" bpmnElement="Task_CheckAuth">
+        <dc:Bounds x="350" y="410" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Auth_di" bpmnElement="GW_Auth" isMarkerVisible="true">
+        <dc:Bounds x="490" y="425" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="465" y="373" width="100" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Login_di" bpmnElement="Task_Login">
+        <dc:Bounds x="465" y="520" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_NoAuth_di" bpmnElement="End_NoAuth">
+        <dc:Bounds x="610" y="542" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="580" y="585" width="100" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_1_di" bpmnElement="Start_1">
+        <dc:Bounds x="212" y="172" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="202" y="143" width="76" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Rules_di" bpmnElement="Task_Rules">
+        <dc:Bounds x="615" y="410" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Rules_di" bpmnElement="GW_Rules" isMarkerVisible="true">
+        <dc:Bounds x="775" y="425" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="755" y="393" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Save_di" bpmnElement="Task_Save">
+        <dc:Bounds x="895" y="405" width="120" height="90" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Block_di" bpmnElement="Task_Block">
+        <dc:Bounds x="740" y="520" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Blocked_di" bpmnElement="End_Blocked">
+        <dc:Bounds x="905" y="542" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="875" y="585" width="100" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Posted_di" bpmnElement="End_Posted">
+        <dc:Bounds x="1052" y="172" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1025" y="134.5" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0930vcg_di" bpmnElement="Flow_0930vcg">
+        <di:waypoint x="248" y="190" />
+        <di:waypoint x="330" y="190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F4_di" bpmnElement="F4">
+        <di:waypoint x="400" y="230" />
+        <di:waypoint x="400" y="410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F5_di" bpmnElement="F5">
+        <di:waypoint x="450" y="450" />
+        <di:waypoint x="490" y="450" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F7_di" bpmnElement="F7">
+        <di:waypoint x="515" y="475" />
+        <di:waypoint x="515" y="520" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="522" y="492" width="25" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0kct4cb_di" bpmnElement="Flow_0kct4cb">
+        <di:waypoint x="540" y="450" />
+        <di:waypoint x="615" y="450" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="571" y="432" width="13" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F8_di" bpmnElement="F8">
+        <di:waypoint x="565" y="560" />
+        <di:waypoint x="610" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_di" bpmnElement="F13">
+        <di:waypoint x="735" y="450" />
+        <di:waypoint x="775" y="450" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F14_di" bpmnElement="F14">
+        <di:waypoint x="825" y="450" />
+        <di:waypoint x="895" y="450" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="851" y="432" width="17" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F15_di" bpmnElement="F15">
+        <di:waypoint x="800" y="475" />
+        <di:waypoint x="800" y="520" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="813" y="492" width="13" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F17_di" bpmnElement="F17">
+        <di:waypoint x="1015" y="450" />
+        <di:waypoint x="1070" y="450" />
+        <di:waypoint x="1070" y="208" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F16_di" bpmnElement="F16">
+        <di:waypoint x="860" y="560" />
+        <di:waypoint x="905" y="560" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
