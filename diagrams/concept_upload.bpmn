@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="P_Owner" name="Владелец видео" processRef="Process_Owner" />
+    <bpmn:participant id="P_Host" name="Видеохостинг" processRef="Process_Host" />
+    <bpmn:messageFlow id="MF1" name="видеофайл" sourceRef="Task_Upload" targetRef="Start_H" />
+    <bpmn:messageFlow id="MF2" name="название и описание" sourceRef="Task_Meta" targetRef="Catch_Meta" />
+    <bpmn:messageFlow id="MF3" name="результат загрузки" sourceRef="End_Published" targetRef="Event_Notified" />
+    <bpmn:messageFlow id="MF4" name="результат загрузки" sourceRef="End_Blocked" targetRef="Event_Notified" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Owner" isExecutable="false">
+    <bpmn:startEvent id="Start_O" name="Нужно опубликовать видео">
+      <bpmn:outgoing>S1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_Login" name="Войти в личный кабинет">
+      <bpmn:incoming>S1</bpmn:incoming>
+      <bpmn:outgoing>S2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Upload" name="Выбрать и загрузить видеофайл">
+      <bpmn:incoming>S2</bpmn:incoming>
+      <bpmn:outgoing>S3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_Meta" name="Указать название и описание">
+      <bpmn:incoming>S3</bpmn:incoming>
+      <bpmn:outgoing>S4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:intermediateCatchEvent id="Event_Notified" name="Получено уведомление о результате">
+      <bpmn:incoming>S4</bpmn:incoming>
+      <bpmn:outgoing>S5</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_Event_Notified" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:exclusiveGateway id="GW_Result" name="Видео опубликовано?">
+      <bpmn:incoming>S5</bpmn:incoming>
+      <bpmn:outgoing>S6</bpmn:outgoing>
+      <bpmn:outgoing>S7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_Pub" name="Видео опубликовано">
+      <bpmn:incoming>S6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="End_Blk" name="Видео заблокировано">
+      <bpmn:incoming>S7</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="S1" sourceRef="Start_O" targetRef="Task_Login" />
+    <bpmn:sequenceFlow id="S2" sourceRef="Task_Login" targetRef="Task_Upload" />
+    <bpmn:sequenceFlow id="S3" sourceRef="Task_Upload" targetRef="Task_Meta" />
+    <bpmn:sequenceFlow id="S4" sourceRef="Task_Meta" targetRef="Event_Notified" />
+    <bpmn:sequenceFlow id="S5" sourceRef="Event_Notified" targetRef="GW_Result" />
+    <bpmn:sequenceFlow id="S6" name="да" sourceRef="GW_Result" targetRef="End_Pub" />
+    <bpmn:sequenceFlow id="S7" name="нет" sourceRef="GW_Result" targetRef="End_Blk" />
+  </bpmn:process>
+  <bpmn:process id="Process_Host" isExecutable="false">
+    <bpmn:startEvent id="Start_H" name="Получен видеофайл">
+      <bpmn:outgoing>H1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_Start_H" />
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Validate" name="Проверить формат и размер файла">
+      <bpmn:incoming>H1</bpmn:incoming>
+      <bpmn:outgoing>H2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_File" name="Файл допустим?">
+      <bpmn:incoming>H2</bpmn:incoming>
+      <bpmn:outgoing>H3</bpmn:outgoing>
+      <bpmn:outgoing>H4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Reject" name="Отклонить загрузку и сообщить причину">
+      <bpmn:incoming>H4</bpmn:incoming>
+      <bpmn:outgoing>H5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Reject" name="Загрузка отклонена">
+      <bpmn:incoming>H5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:intermediateCatchEvent id="Catch_Meta" name="Получены название и описание">
+      <bpmn:incoming>H3</bpmn:incoming>
+      <bpmn:outgoing>H6</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_Catch_Meta" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_Save" name="Сохранить видео и метаданные">
+      <bpmn:incoming>H6</bpmn:incoming>
+      <bpmn:outgoing>H7</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DA1"><bpmn:targetRef>DS_S3</bpmn:targetRef></bpmn:dataOutputAssociation>
+      <bpmn:dataOutputAssociation id="DA2"><bpmn:targetRef>DS_DB</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:task id="Task_Transcode" name="Подготовить версии видео (транскодирование)">
+      <bpmn:incoming>H7</bpmn:incoming>
+      <bpmn:outgoing>H8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Moderate" name="Проверить видео на нарушение правил">
+      <bpmn:incoming>H8</bpmn:incoming>
+      <bpmn:outgoing>H9</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_Mod" name="Нарушений нет?">
+      <bpmn:incoming>H9</bpmn:incoming>
+      <bpmn:outgoing>H10</bpmn:outgoing>
+      <bpmn:outgoing>H11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Publish" name="Опубликовать видео согласно приватности">
+      <bpmn:incoming>H10</bpmn:incoming>
+      <bpmn:outgoing>H12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Published" name="Отправлено уведомление: опубликовано">
+      <bpmn:incoming>H12</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MED_End_Published" />
+    </bpmn:endEvent>
+    <bpmn:task id="Task_Block" name="Заблокировать видео">
+      <bpmn:incoming>H11</bpmn:incoming>
+      <bpmn:outgoing>H13</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Blocked" name="Отправлено уведомление: заблокировано">
+      <bpmn:incoming>H13</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MED_End_Blocked" />
+    </bpmn:endEvent>
+    <bpmn:dataStoreReference id="DS_S3" name="Объектное хранилище (S3)" />
+    <bpmn:dataStoreReference id="DS_DB" name="БД метаданных" />
+    <bpmn:sequenceFlow id="H1" sourceRef="Start_H" targetRef="Task_Validate" />
+    <bpmn:sequenceFlow id="H2" sourceRef="Task_Validate" targetRef="GW_File" />
+    <bpmn:sequenceFlow id="H3" name="да" sourceRef="GW_File" targetRef="Catch_Meta" />
+    <bpmn:sequenceFlow id="H4" name="нет" sourceRef="GW_File" targetRef="Task_Reject" />
+    <bpmn:sequenceFlow id="H5" sourceRef="Task_Reject" targetRef="End_Reject" />
+    <bpmn:sequenceFlow id="H6" sourceRef="Catch_Meta" targetRef="Task_Save" />
+    <bpmn:sequenceFlow id="H7" sourceRef="Task_Save" targetRef="Task_Transcode" />
+    <bpmn:sequenceFlow id="H8" sourceRef="Task_Transcode" targetRef="Task_Moderate" />
+    <bpmn:sequenceFlow id="H9" sourceRef="Task_Moderate" targetRef="GW_Mod" />
+    <bpmn:sequenceFlow id="H10" name="да" sourceRef="GW_Mod" targetRef="Task_Publish" />
+    <bpmn:sequenceFlow id="H11" name="нет" sourceRef="GW_Mod" targetRef="Task_Block" />
+    <bpmn:sequenceFlow id="H12" sourceRef="Task_Publish" targetRef="End_Published" />
+    <bpmn:sequenceFlow id="H13" sourceRef="Task_Block" targetRef="End_Blocked" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="P_Owner_di" bpmnElement="P_Owner" isHorizontal="true"><dc:Bounds x="160" y="80" width="1540" height="220" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P_Host_di" bpmnElement="P_Host" isHorizontal="true"><dc:Bounds x="160" y="330" width="1540" height="410" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_O_di" bpmnElement="Start_O"><dc:Bounds x="222" y="172" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="190" y="215" width="100" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Login_di" bpmnElement="Task_Login"><dc:Bounds x="290" y="150" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Upload_di" bpmnElement="Task_Upload"><dc:Bounds x="450" y="150" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Meta_di" bpmnElement="Task_Meta"><dc:Bounds x="610" y="150" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_Notified_di" bpmnElement="Event_Notified"><dc:Bounds x="800" y="172" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="765" y="120" width="105" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Result_di" bpmnElement="GW_Result" isMarkerVisible="true"><dc:Bounds x="880" y="165" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="870" y="112" width="100" height="45" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Pub_di" bpmnElement="End_Pub"><dc:Bounds x="990" y="172" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="965" y="215" width="90" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Blk_di" bpmnElement="End_Blk"><dc:Bounds x="990" y="232" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1035" y="238" width="100" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_H_di" bpmnElement="Start_H"><dc:Bounds x="282" y="432" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="250" y="475" width="100" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Validate_di" bpmnElement="Task_Validate"><dc:Bounds x="360" y="410" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_File_di" bpmnElement="GW_File" isMarkerVisible="true"><dc:Bounds x="500" y="425" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="445" y="375" width="90" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Reject_di" bpmnElement="Task_Reject"><dc:Bounds x="475" y="540" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Reject_di" bpmnElement="End_Reject"><dc:Bounds x="620" y="562" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="595" y="605" width="90" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Meta_di" bpmnElement="Catch_Meta"><dc:Bounds x="600" y="432" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="575" y="380" width="100" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Save_di" bpmnElement="Task_Save"><dc:Bounds x="690" y="405" width="120" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Transcode_di" bpmnElement="Task_Transcode"><dc:Bounds x="870" y="410" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Moderate_di" bpmnElement="Task_Moderate"><dc:Bounds x="1010" y="410" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Mod_di" bpmnElement="GW_Mod" isMarkerVisible="true"><dc:Bounds x="1150" y="425" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1130" y="375" width="90" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Publish_di" bpmnElement="Task_Publish"><dc:Bounds x="1250" y="405" width="120" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Published_di" bpmnElement="End_Published"><dc:Bounds x="1420" y="432" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1385" y="475" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Block_di" bpmnElement="Task_Block"><dc:Bounds x="1125" y="540" width="100" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Blocked_di" bpmnElement="End_Blocked"><dc:Bounds x="1270" y="562" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="1235" y="605" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DS_S3_di" bpmnElement="DS_S3"><dc:Bounds x="690" y="650" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="655" y="705" width="120" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DS_DB_di" bpmnElement="DS_DB"><dc:Bounds x="800" y="650" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="780" y="705" width="100" height="30" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="S1_di" bpmnElement="S1"><di:waypoint x="258" y="190" /><di:waypoint x="290" y="190" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S2_di" bpmnElement="S2"><di:waypoint x="410" y="190" /><di:waypoint x="450" y="190" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S3_di" bpmnElement="S3"><di:waypoint x="570" y="190" /><di:waypoint x="610" y="190" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S4_di" bpmnElement="S4"><di:waypoint x="730" y="190" /><di:waypoint x="800" y="190" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S5_di" bpmnElement="S5"><di:waypoint x="836" y="190" /><di:waypoint x="880" y="190" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S6_di" bpmnElement="S6"><di:waypoint x="930" y="190" /><di:waypoint x="990" y="190" /><bpmndi:BPMNLabel><dc:Bounds x="950" y="172" width="25" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="S7_di" bpmnElement="S7"><di:waypoint x="905" y="215" /><di:waypoint x="905" y="250" /><di:waypoint x="990" y="250" /><bpmndi:BPMNLabel><dc:Bounds x="912" y="222" width="25" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="H1_di" bpmnElement="H1"><di:waypoint x="318" y="450" /><di:waypoint x="360" y="450" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="H2_di" bpmnElement="H2"><di:waypoint x="460" y="450" /><di:waypoint x="500" y="450" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="H3_di" bpmnElement="H3"><di:waypoint x="550" y="450" /><di:waypoint x="600" y="450" /><bpmndi:BPMNLabel><dc:Bounds x="562" y="432" width="25" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="H4_di" bpmnElement="H4"><di:waypoint x="525" y="475" /><di:waypoint x="525" y="540" /><bpmndi:BPMNLabel><dc:Bounds x="532" y="500" width="25" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="H5_di" bpmnElement="H5"><di:waypoint x="575" y="580" /><di:waypoint x="620" y="580" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="H6_di" bpmnElement="H6"><di:waypoint x="636" y="450" /><di:waypoint x="690" y="450" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="H7_di" bpmnElement="H7"><di:waypoint x="810" y="450" /><di:waypoint x="870" y="450" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="H8_di" bpmnElement="H8"><di:waypoint x="970" y="450" /><di:waypoint x="1010" y="450" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="H9_di" bpmnElement="H9"><di:waypoint x="1110" y="450" /><di:waypoint x="1150" y="450" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="H10_di" bpmnElement="H10"><di:waypoint x="1200" y="450" /><di:waypoint x="1250" y="450" /><bpmndi:BPMNLabel><dc:Bounds x="1215" y="432" width="25" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="H11_di" bpmnElement="H11"><di:waypoint x="1175" y="475" /><di:waypoint x="1175" y="540" /><bpmndi:BPMNLabel><dc:Bounds x="1182" y="500" width="25" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="H12_di" bpmnElement="H12"><di:waypoint x="1370" y="450" /><di:waypoint x="1420" y="450" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="H13_di" bpmnElement="H13"><di:waypoint x="1225" y="580" /><di:waypoint x="1270" y="580" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF1_di" bpmnElement="MF1"><di:waypoint x="510" y="230" /><di:waypoint x="510" y="315" /><di:waypoint x="300" y="315" /><di:waypoint x="300" y="432" /><bpmndi:BPMNLabel><dc:Bounds x="517" y="262" width="70" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF2_di" bpmnElement="MF2"><di:waypoint x="670" y="230" /><di:waypoint x="670" y="322" /><di:waypoint x="618" y="322" /><di:waypoint x="618" y="432" /><bpmndi:BPMNLabel><dc:Bounds x="677" y="262" width="130" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF3_di" bpmnElement="MF3"><di:waypoint x="1438" y="432" /><di:waypoint x="1438" y="308" /><di:waypoint x="818" y="308" /><di:waypoint x="818" y="208" /><bpmndi:BPMNLabel><dc:Bounds x="1445" y="360" width="110" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF4_di" bpmnElement="MF4"><di:waypoint x="1306" y="580" /><di:waypoint x="1560" y="580" /><di:waypoint x="1560" y="316" /><di:waypoint x="818" y="316" /><di:waypoint x="818" y="208" /><bpmndi:BPMNLabel><dc:Bounds x="1568" y="450" width="110" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DA1_di" bpmnElement="DA1"><di:waypoint x="715" y="495" /><di:waypoint x="715" y="650" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DA2_di" bpmnElement="DA2"><di:waypoint x="785" y="495" /><di:waypoint x="825" y="650" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
